@@ -1,0 +1,26 @@
+{
+  "name": "고냥도 보카",
+  "short_name": "고냥도 보카",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF4E6",
+  "theme_color": "#FBF4E6",
+  "icons": [
+    {
+      "src": "gonyangdo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "gonyangdo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "gonyangdo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
