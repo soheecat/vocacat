@@ -10315,31 +10315,35 @@ for (const key of Object.keys(DATA)) {
 
 /* ---------- 저장소: 보통은 localStorage, 막힌 브라우저에서는 메모리 ---------- */
 const Store = (function () {
+  const PFX = "gny_";
   let usable = true;
-  try { localStorage.setItem("probe_voca_cat", "1"); localStorage.removeItem("probe_voca_cat"); } catch (e) { usable = false; }
+  try { localStorage.setItem("probe_gny_cat", "1"); localStorage.removeItem("probe_gny_cat"); } catch (e) { usable = false; }
   const mem = Object.create(null);
   return {
     usable: usable,
     getItem: function (k) {
-      try { if (usable) { const v = localStorage.getItem(k); if (v !== null) return v; } } catch (e) {}
-      return (k in mem) ? mem[k] : null;
+      const pk = PFX + k;
+      try { if (usable) { const v = localStorage.getItem(pk); if (v !== null) return v; } } catch (e) {}
+      return (pk in mem) ? mem[pk] : null;
     },
     setItem: function (k, v) {
+      const pk = PFX + k;
       v = String(v);
-      try { if (usable) { localStorage.setItem(k, v); return; } } catch (e) {}
-      mem[k] = v;
+      try { if (usable) { localStorage.setItem(pk, v); return; } } catch (e) {}
+      mem[pk] = v;
     },
     removeItem: function (k) {
-      try { if (usable) localStorage.removeItem(k); } catch (e) {}
-      delete mem[k];
+      const pk = PFX + k;
+      try { if (usable) localStorage.removeItem(pk); } catch (e) {}
+      delete mem[pk];
     },
     keys: function () {
-      if (!usable) return Object.keys(mem);
+      if (!usable) return Object.keys(mem).filter(function (k) { return k.indexOf(PFX) === 0; }).map(function (k) { return k.slice(PFX.length); });
       const out = [];
       try {
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (k !== null && k !== undefined) out.push(k);
+          if (k !== null && k !== undefined && k.indexOf(PFX) === 0) out.push(k.slice(PFX.length));
         }
       } catch (e) {}
       return out;
