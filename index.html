@@ -1100,13 +1100,19 @@ html[data-crisp="1"] .test-link-box { border: 2px solid var(--line-crisp); }
 .mode-tile.mode-review .glyph { color: var(--amber); }
 .mode-tile.mode-review .mode-sub { color: var(--amber); }
 .mode-tile.mode-review .mode-name { color: var(--amber); }
-.mode-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mode-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 @media (min-width: 620px) { .mode-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .mode-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 620px) { .mode-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.mode-grid.cols-3 .mode-tile, .mode-grid.cols-2 .mode-tile { padding: 12px 10px; }
-.mode-grid.cols-3 .mode-name { font-size: 14.5px; }
-.mode-grid.cols-3 .mode-sub { font-size: 11.5px; }
+.mode-grid.cols-3 .mode-tile, .mode-grid.cols-2 .mode-tile { padding: 10px 8px; }
+.mode-grid.cols-3 .mode-name { font-size: 13.5px; white-space: nowrap; }
+.mode-grid.cols-3 .mode-sub { font-size: 11px; white-space: nowrap; }
+.mode-tile.mode-unresolved { background: var(--red-bg, #F8E5E5); }
+.mode-tile.mode-unresolved .glyph { color: var(--red, #B33A3A); }
+.mode-tile.mode-unresolved .mode-name { color: var(--red, #8B2C2C); }
+.mode-tile.mode-unresolved .mode-sub { color: var(--red, #A04444); }
+.mode-tile.mode-unresolved:disabled { opacity: 0.48; cursor: default; }
+.mode-grid.cols-3 .mode-badge { font-size: 10.5px; padding: 2px 6px; }
 .wrong-summary { padding: 14px 16px; }
 /* 2026-12-23 (4차): 오답 현황 한 줄 압축 — 미암기 N · 1회 이상 오답 N · 🗑 누적 기록 지우기 */
 .wrong-summary.wrong-summary-compact { padding: 5px 10px; border-radius: 16px; }
@@ -14771,7 +14777,8 @@ function renderWrongSetView() {
   /* 오답복습 타일: 이 화면이 이미 누적 오답복습(bwrong·everwrong)이면 넣지 않고, 미해결만 모은 화면(swrong)이면 한 번이라도 틀린 단어 전체 복습으로 이어진다. */
   const showReviewTile = !s.isEverWrongReview && !s.isBlockWrong;
   const reviewTile = ENABLE_QUIZ ? quizModeTile("오답 리콜", "4지선다") : (showReviewTile ? wrongReviewTile(state.setId) : "");
-  const smallCount = 2 + (reviewTile ? 1 : 0) + (ENABLE_SPEAKING ? 1 : 0);
+  const unresTile = `<button type="button" class="mode-tile mode-unresolved${unresolved ? " has-badge" : ""}" id="wrong-unres-tile" ${unresolved ? "" : "disabled "}onclick="startStudy('flash','wrong',{noPrompt:true})" aria-label="미암기 ${unresolved}단어 암기">${unresolved ? `<span class="mode-prog-badge mode-badge">${unresolved}/${items.length}</span>` : ""}${icon("star")}<span><span class="mode-name">미암기</span><span class="mode-sub">${unresolved ? unresolved + "단어만" : "모두 암기!"}</span></span></button>`;
+  const smallCount = 3 + (reviewTile ? 1 : 0) + (ENABLE_SPEAKING ? 1 : 0);
   const gridCls = smallCount === 3 ? "cols-3" : (smallCount === 2 ? "cols-2" : "");
   /* 4차: 진행 중인 모든 학습 타일에 공부한 수/전체 수 (오답 범위는 이 범위의 단어 중 외운 수, 중단 세션이 있으면 그 위치) */
   const wrongFlashProg = tileProgressText(s.id, "flash", items);
@@ -14784,6 +14791,7 @@ function renderWrongSetView() {
       <div class="card-title">오답 집중 복습 · ${items.length}단어${unresolved && unresolved !== items.length ? " (미암기 " + unresolved + ")" : ""}</div>
       <div class="mode-grid ${gridCls}">
         ${flashModeTile("오답 암기", "카드 뒤집기", 0, wrongFlashProg)}
+        ${unresTile}
         ${reviewTile}
         ${spellModeTile("오답 스펠", "철자 입력", 0, wrongSpellProg)}
         ${ENABLE_SPEAKING ? speakingModeTile("오답 스피킹", "따라 말하기") : ""}
