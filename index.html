@@ -14777,7 +14777,7 @@ function renderWrongSetView() {
   /* 오답복습 타일: 이 화면이 이미 누적 오답복습(bwrong·everwrong)이면 넣지 않고, 미해결만 모은 화면(swrong)이면 한 번이라도 틀린 단어 전체 복습으로 이어진다. */
   const showReviewTile = !s.isEverWrongReview && !s.isBlockWrong;
   const reviewTile = ENABLE_QUIZ ? quizModeTile("오답 리콜", "4지선다") : (showReviewTile ? wrongReviewTile(state.setId) : "");
-  const unresTile = `<button type="button" class="mode-tile mode-unresolved${unresolved ? " has-badge" : ""}" id="wrong-unres-tile" ${unresolved ? "" : "disabled "}onclick="startStudy('flash','wrong',{noPrompt:true})" aria-label="미암기 ${unresolved}단어 암기">${unresolved ? `<span class="mode-prog-badge mode-badge">${unresolved}/${items.length}</span>` : ""}${icon("star")}<span><span class="mode-name">미암기</span><span class="mode-sub">${unresolved ? unresolved + "단어만" : "모두 암기!"}</span></span></button>`;
+  const unresTile = `<button type="button" class="mode-tile mode-unresolved${unresolved ? " has-badge" : ""}" id="wrong-unres-tile" ${unresolved ? "" : "disabled "}onclick="startStudy('flash','wrong',{noPrompt:true})" aria-label="미암기 ${unresolved}단어 암기">${unresolved ? modeProgBadgeHtml(unresolved + "/" + items.length, false) : ""}${icon("star")}<span><span class="mode-name">미암기</span><span class="mode-sub">${unresolved ? unresolved + "단어만" : "모두 암기!"}</span></span></button>`;
   const smallCount = 3 + (reviewTile ? 1 : 0) + (ENABLE_SPEAKING ? 1 : 0);
   const gridCls = smallCount === 3 ? "cols-3" : (smallCount === 2 ? "cols-2" : "");
   /* 4차: 진행 중인 모든 학습 타일에 공부한 수/전체 수 (오답 범위는 이 범위의 단어 중 외운 수, 중단 세션이 있으면 그 위치) */
