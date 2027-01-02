@@ -1254,6 +1254,20 @@ html[data-crisp="1"] .test-link-box { border: 2px solid var(--line-crisp); }
 }
 .catroom-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 10px; flex-wrap: wrap; max-width: 560px; margin: 0 auto; padding: 0 4px 2px; }
 .catroom-name { font-family: Jua, Pretendard, sans-serif; font-size: 19px; line-height: 1.25; }
+.catroom-kitten-btn {
+  position: absolute; width: 15%; max-width: 68px; min-width: 44px; aspect-ratio: 1 / 1;
+  appearance: none; border: none; background: transparent; padding: 0; cursor: pointer;
+  z-index: 3; touch-action: manipulation; transform-origin: 50% 90%;
+  transition: transform .12s cubic-bezier(.3, 1.35, .5, 1);
+}
+.catroom-kitten-btn:active { transform: scale(.9) translateY(-6%); }
+.catroom-kitten-btn svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 0 rgb(40 25 12 / .12)); }
+.catroom-kittens-bar {
+  max-width: 560px; margin: 6px auto 0; padding: 7px 11px; border-radius: 12px;
+  background: var(--fill); color: var(--quiet); font-size: 11.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.catroom-kittens-bar b { color: var(--text); }
 .catroom-tabs { margin: 2px 0 12px; }
 /* 2026-12-23: 고양이 포즈 탭 */
 .pose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -10620,6 +10634,63 @@ function catSvgFor(kind, key, cls) {
 }
 function catSvg(kind, cls) { return catSvgFor(kind, currentCat, cls); }
 
+/* ---------- 새끼 고양이 5종 (2027-01-02 · 미암기 0인 DAY 3·6·9·12·15개마다 1마리씩 오픈, 작은 점 눈) ---------- */
+const BABY_KITTENS = [
+  { id: "cheese", name: "치즈 아기냥", need: 3, body: "#F9DAB0", ear: "#F4BFA8", stripe: "#DF9B5E", tailDir: -1, pos: "left:3%;bottom:3%;" },
+  { id: "white",  name: "흰냥 아기냥", need: 6, body: "#FFF9EE", ear: "#F6C8C4", stripe: "",        tailDir: 1,  pos: "right:3%;bottom:3%;" },
+  { id: "black",  name: "깜냥 아기냥", need: 9, body: "#4E4742", ear: "#D9A8A8", stripe: "",        tailDir: -1, pos: "left:15%;bottom:13%;" },
+  { id: "calico", name: "삼색 아기냥", need: 12, body: "#FFF6EA", ear: "#F4C2C2", stripe: "",       tailDir: 1,  pos: "right:15%;bottom:13%;",
+    patches: [[-11,-15,9,6.5,"#E39E5C"],[12,-14,7.5,5.5,"#6E5B4E"]] },
+  { id: "mackerel", name: "고등어 아기냥", need: 15, body: "#D9E0E8", ear: "#F0C5C8", stripe: "#8A9BB0", tailDir: -1, pos: "left:2%;bottom:24%;" }
+];
+function countCleanDoneDays() {
+  let n = 0;
+  const days = (typeof getAllDays === "function") ? getAllDays() : [];
+  for (let i = 0; i < days.length; i++) {
+    const d = days[i];
+    const st = setStats(d.id, d.words);
+    const done = st.total > 0 && (st.known === st.total || getDoneRounds(d.id, "flash") >= 1);
+    if (done && st.wrong === 0) n++;
+  }
+  return n;
+}
+function babyKittenSvg(k) {
+  const cx = 42, cy = 40;
+  const td = k.tailDir || 1;
+  const tx = cx + td * 17, te = cx + td * 28;
+  const eyeCol = k.body === "#4E4742" ? "#FFF8EE" : "#4A392E";
+  const patches = (k.patches || []).map(function (p) {
+    return '<ellipse cx="' + (cx + p[0] * 0.85).toFixed(1) + '" cy="' + (cy + p[1] * 0.85).toFixed(1) + '" rx="' + (p[2] * 0.85).toFixed(1) + '" ry="' + (p[3] * 0.85).toFixed(1) + '" fill="' + p[4] + '"/>';
+  }).join("");
+  const stripe = k.stripe
+    ? '<path d="M ' + (cx-4) + ' ' + (cy-19) + ' L ' + (cx-3.5) + ' ' + (cy-12) + ' M ' + cx + ' ' + (cy-20) + ' L ' + cx + ' ' + (cy-11.5) + ' M ' + (cx+4) + ' ' + (cy-19) + ' L ' + (cx+3.5) + ' ' + (cy-12) + '" stroke="' + k.stripe + '" stroke-width="2.2" stroke-linecap="round"/>'
+    : "";
+  return '<svg viewBox="0 0 84 80" aria-hidden="true">' +
+    '<path d="M ' + tx + ' ' + (cy+14) + ' Q ' + (tx+td*11) + ' ' + (cy+10) + ' ' + te + ' ' + (cy-4) + '" fill="none" stroke="#4A392E" stroke-width="5.6" stroke-linecap="round"/>' +
+    '<path d="M ' + tx + ' ' + (cy+14) + ' Q ' + (tx+td*11) + ' ' + (cy+10) + ' ' + te + ' ' + (cy-4) + '" fill="none" stroke="' + k.body + '" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<ellipse cx="' + cx + '" cy="' + (cy+14) + '" rx="14.5" ry="11" fill="' + k.body + '" stroke="#4A392E" stroke-width="2.3"/>' +
+    '<ellipse cx="' + (cx-6) + '" cy="' + (cy+22.5) + '" rx="4.8" ry="3.1" fill="' + k.body + '" stroke="#4A392E" stroke-width="2"/>' +
+    '<ellipse cx="' + (cx+6) + '" cy="' + (cy+22.5) + '" rx="4.8" ry="3.1" fill="' + k.body + '" stroke="#4A392E" stroke-width="2"/>' +
+    '<path d="M ' + (cx-17) + ' ' + (cy-8) + ' Q ' + (cx-20.5) + ' ' + (cy-25) + ' ' + (cx-5) + ' ' + (cy-19) + ' Z" fill="' + k.body + '" stroke="#4A392E" stroke-width="2.3" stroke-linejoin="round"/>' +
+    '<path d="M ' + (cx+17) + ' ' + (cy-8) + ' Q ' + (cx+20.5) + ' ' + (cy-25) + ' ' + (cx+5) + ' ' + (cy-19) + ' Z" fill="' + k.body + '" stroke="#4A392E" stroke-width="2.3" stroke-linejoin="round"/>' +
+    '<path d="M ' + (cx-14.5) + ' ' + (cy-11) + ' Q ' + (cx-16) + ' ' + (cy-20) + ' ' + (cx-7.5) + ' ' + (cy-16) + ' Z" fill="' + k.ear + '"/>' +
+    '<path d="M ' + (cx+14.5) + ' ' + (cy-11) + ' Q ' + (cx+16) + ' ' + (cy-20) + ' ' + (cx+7.5) + ' ' + (cy-16) + ' Z" fill="' + k.ear + '"/>' +
+    '<ellipse cx="' + cx + '" cy="' + (cy-3) + '" rx="20.5" ry="17" fill="' + k.body + '" stroke="#4A392E" stroke-width="2.3"/>' +
+    patches + stripe +
+    '<circle cx="' + (cx-6.8) + '" cy="' + (cy-2.5) + '" r="1.8" fill="' + eyeCol + '"/>' +
+    '<circle cx="' + (cx+6.8) + '" cy="' + (cy-2.5) + '" r="1.8" fill="' + eyeCol + '"/>' +
+    '<ellipse cx="' + (cx-12) + '" cy="' + (cy+2) + '" rx="3.8" ry="2.1" fill="#F4A6A0" opacity="0.82"/>' +
+    '<ellipse cx="' + (cx+12) + '" cy="' + (cy+2) + '" rx="3.8" ry="2.1" fill="#F4A6A0" opacity="0.82"/>' +
+    '<path d="M ' + (cx-3.8) + ' ' + (cy+1.2) + ' Q ' + (cx-1.7) + ' ' + (cy+3.8) + ' ' + cx + ' ' + (cy+1.2) + ' Q ' + (cx+1.7) + ' ' + (cy+3.8) + ' ' + (cx+3.8) + ' ' + (cy+1.2) + '" fill="none" stroke="' + eyeCol + '" stroke-width="1.7" stroke-linecap="round"/>' +
+    '</svg>';
+}
+function tapBabyKitten(name) {
+  if (typeof playCatMeow === "function") playCatMeow();
+  state.catBubble = name + "이 야옹~ 🐾";
+  rerenderCatRoomKeepingScroll();
+  setTimeout(function () { if (state.catBubble === name + "이 야옹~ 🐾") { state.catBubble = ""; if (state.view === "catroom") rerenderCatRoomKeepingScroll(); } }, 1800);
+}
+
 /* ---------- 고양이 꾸미기 아이템 (학습을 한 번 마치면 하나씩 열린다) ----------
    아이템 그림(art)은 0~100 정사각형 좌표로 그리고, 고양이 몸(140x140) 위에 place(cx, cy, w, rot)로 얹는다.
    고양이 머리(140 좌표, Style #2 '포근한 볼빵빵'): 타원 중심 (70,58) rx36 ry33.5 → 정수리 y=24.5, 턱 끝 y=91.5,
@@ -11627,10 +11698,20 @@ function renderCatRoom() {
         <button class="icon-btn" onclick="openThemeSheet()" aria-label="색깔·화면 톤 고르기">${icon("palette")}</button>
       </div>
     </div>`;
+  const cleanDays = countCleanDoneDays();
+  const unlockedKittens = BABY_KITTENS.filter(function (k) { return cleanDays >= k.need; });
+  const nextKitten = BABY_KITTENS.find(function (k) { return cleanDays < k.need; });
+  const kittensHtml = unlockedKittens.map(function (k) {
+    return '<button type="button" class="catroom-kitten-btn" style="' + k.pos + '" onclick="tapBabyKitten(\'' + esc(k.name) + '\')" aria-label="' + esc(k.name) + '">' + babyKittenSvg(k) + '</button>';
+  }).join("");
+  const kittenBarHtml = nextKitten
+    ? '<div class="catroom-kittens-bar"><span>🐾 아기냥 <b>' + unlockedKittens.length + '/5</b></span><span>미암기 0 DAY <b>' + cleanDays + '/' + nextKitten.need + '개</b> (다음: ' + esc(nextKitten.name) + ')</span></div>'
+    : '<div class="catroom-kittens-bar"><span>🎉 아기냥 <b>5/5</b> 모두 모았어요!</span><span>미암기 0 DAY <b>' + cleanDays + '개</b></span></div>';
   const scene = `
     <div class="card catroom-card">
       <div class="catroom-scene" id="catroom-scene" data-bg="${esc(bgId)}" data-time="${ct}">
         ${roomBgArt(bgId, ct, "scene")}
+        ${kittensHtml}
         ${bubble ? `<div class="catroom-bubble" id="catroom-bubble" role="status">${esc(bubble)}</div>
         <div class="catroom-fx" aria-hidden="true"><span>♥</span><span>♪</span><span>★</span></div>` : ""}
         <button type="button" class="catroom-cat-btn${bubble ? " is-petted" : ""}" id="catroom-cat-btn" onclick="petCatRoom()" aria-label="${esc(name)} 쓰다듬기 — 야옹 소리와 함께 움직여요">
@@ -11641,6 +11722,7 @@ function renderCatRoom() {
         <div class="catroom-name display" id="catroom-name">${esc(name)}</div>
         <div class="quiet small">${esc(bg.name)} · ${esc(catName(currentCat))} · ${catTimeLabel(ct)} · 고양이를 누르면 야옹!</div>
       </div>
+      ${kittenBarHtml}
     </div>`;
   const tabs = `
     <div class="chips catroom-tabs">
